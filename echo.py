@@ -1,682 +1,255 @@
-import pyttsx3
-import wikipedia
-import webbrowser
-import datetime
-import os
-import sys
-import smtplib
-from news import speak_news, getNewsUrl
-from OCR import OCR
-from dictionary import translate
-from helper import *
-from youtube import youtube
-from sys import platform
-import getpass
-# dcsdugv
-# openai api key = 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
-import os
-import openai
-import pyttsx3
-import speech_recognition as sr
-from dotenv import load_dotenv
-
-# Load API key
-load_dotenv()
-openai.api_key = os.getenv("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")
-
-# Initialize text-to-speech
-engine = pyttsx3.init()
-engine.setProperty('rate', 170)
-
-def speak(text):
-    print("Assistant:", text)
-    engine.say(text)
-    engine.runAndWait()
-
-# Initialize speech recognizer
-recognizer = sr.Recognizer()
-
-def listen():
-    with sr.Microphone() as source:
-        print("Listening...")
-        recognizer.adjust_for_ambient_noise(source)
-        audio = recognizer.listen(source)
-
-    try:
-        print("Recognizing...")
-        query = recognizer.recognize_google(audio)
-        print("You:", query)
-        return query.lower()
-    except Exception:
-        speak("Sorry, I didn't catch that.")
-        return ""
-
-# Chat with OpenAI
-def ask_openai(prompt):
-    try:
-        response = openai.ChatCompletion.create(
-            model="gpt-4.1-mini",
-            messages=[
-                {"role": "system", "content": "You are a helpful desktop AI assistant named Echo."},
-                {"role": "user", "content": prompt}
-            ]
-        )
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        return "Error: " + str(e)
-
-# Main loop
-def run_assistant():
-    speak("Hello Sir, I am Echo. How can I help you?")
-
-    while True:
-        query = listen()
-
-        if query == "":
-            continue
-
-        if "exit" in query or "stop" in query:
-            speak("Goodbye!")
-            break
-
-        response = ask_openai(query)
-        speak(response)
-# aivna
-
-
-recognizer = sr.Recognizer()
-engine = pyttsx3.init()
-
-engine = pyttsx3.init()
-voices = engine.getProperty('voices')
-engine.setProperty('voice', voices[0].id)
-
-
-class Echo:
-    def __init__(self) -> None:
-        if platform == "linux" or platform == "linux2":
-            self.chrome_path = '/usr/bin/google-chrome'
-
-        elif platform == "darwin":
-            self.chrome_path = 'open -a /Applications/Google\\ Chrome.app'
-
-        elif platform == "win32":
-            self.chrome_path = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-        else:
-            print('Unsupported OS')
-            exit(1)
-
-        webbrowser.register(
-            'chrome', None, webbrowser.BackgroundBrowser(self.chrome_path)
-        )
-
-    def wishMe(self) -> None:
-        hour = int(datetime.datetime.now().hour)
-        if hour >= 0 and hour < 12:
-            speak("Good Morning Sir")
-        elif hour >= 12 and hour < 18:
-            speak("Good Afternoon Sir")
-        else:
-            speak("Good Evening Sir")
-
-        speak("I am Echo. How can I help you?")
-
-    def sendEmail(self, to, content) -> None:
-        server = smtplib.SMTP('smtp.gmail.com', 587)
-        server.ehlo()
-        server.starttls()
-        server.login('email', 'password')
-        server.sendmail('email', to, content)
-        server.close()
-
-    def execute_query(self, query):
-
-        if 'wikipedia' in query:
-            speak('Searching Wikipedia')
-            query = query.replace('wikipedia', '')
-            results = wikipedia.summary(query, sentences=2)
-            speak(results)
-
-        elif 'open youtube' in query:
-            webbrowser.open_new_tab('https://youtube.com')
-
-        elif 'open google' in query:
-            webbrowser.open_new_tab('https://google.com')
+# import wikipedia
+# import webbrowser
+# import datetime
+# import os
+# import sys
+# import smtplib
+# from dictionary import translate
+# from helper import *
+# from youtube import youtube
+# from sys import platform
+# import getpass
+# import speech_recognition as sr
+# from dotenv import load_dotenv
+# import subprocess
+# import os
 
-        elif 'open amazon' in query:
-            webbrowser.open_new_tab('https://amazon.com')
+# from core.speak import speak   
+# from core.listen import listen 
 
-        elif 'cpu' in query:
-            cpu()
+# from features.weather import get_weather
+# from features.system_info import get_system_info
+# from features.screenshot import take_screenshot
+# from features.play_music import play_random_telugu_music
+# from features.jokes import get_joke
+# from features.remember import remember_data, recall_data
+# from features.datetime_info import get_time, get_date
+# from features.open_app import open_application
 
-        elif 'joke' in query:
-            joke()
 
-        elif 'screenshot' in query:
-            speak("Taking screenshot")
-            screenshot()
+# from core.speak import speak
+# from engine.executor import Executor
+# from echo import takeCommand   # wherever your function is
 
-        elif 'search youtube' in query:
-            speak('What do you want to search?')
-            search = takeCommand()
-            if search != "None":
-                youtube(search)
+# from engine.executor import Executor
+# bot = Executor(speak, takeCommand) 
 
-        elif 'time' in query:
-            strTime = datetime.datetime.now().strftime("%H:%M:%S")
-            speak(f"The time is {strTime}")
 
-        elif 'search' in query:
-            speak('What do you want to search for?')
-            search = takeCommand()
-            if search != "None":
-                url = 'https://google.com/search?q=' + search
-                webbrowser.get('chrome').open_new_tab(url)
+# from core.wake_word import listen_for_wake_word
 
-        elif 'location' in query:
-            speak('What location?')
-            location = takeCommand()
-            if location != "None":
-                url = 'https://google.com/maps/place/' + location
-                webbrowser.get('chrome').open_new_tab(url)
 
-        elif 'play music' in query:
-            os.startfile("C:\\Users\\YourName\\Music\\song.mp3")  # CHANGE THIS
+# from engine.executor import Executor
 
-        elif 'news' in query:
-            speak_news()
 
-        elif 'dictionary' in query:
-            speak('What word?')
-            word = takeCommand()
-            if word != "None":
-                translate(word)
 
-        elif 'remember that' in query:
-            speak("What should I remember?")
-            data = takeCommand()
-            with open('data.txt', 'w') as f:
-                f.write(data)
-            speak("Got it")
+# from core.speak import speak
 
-        elif 'do you remember' in query:
-            with open('data.txt', 'r') as f:
-                speak(f.read())
+# speak("Testing voice output")
 
-        elif 'sleep' in query:
-            speak("Goodbye Sir")
-            sys.exit()
 
-        else:
-            speak("Sorry, I didn't understand")
-
-
-# ✅ FIXED LOOP
-def wakeUpECHO():
-    bot = Echo()
-    bot.wishMe()
-
-    while True:
-        print("\nListening...")
-
-        query = takeCommand()
-
-        # ✅ handle mic failure
-        if query is None or query == "None":
-            continue
-
-        print("User said:", query)
-
-        query = query.lower()
-        bot.execute_query(query)
-
-
-# ✅ START HERE (NO FACE RECOGNITION)
-if __name__ == "__main__":
-    wakeUpECHO()
-    # recognizer = cv2.face.LBPHFaceRecognizer_create() # Local Binary Patterns Histograms
-    # recognizer.read('./Face-Recognition/trainer/trainer.yml')   #load trained model
-    # cascadePath = "./Face-Recognition/haarcascade_frontalface_default.xml"
-    # faceCascade = cv2.CascadeClassifier(cascadePath) #initializing haar cascade for object detection approach
-
-    # font = cv2.FONT_HERSHEY_SIMPLEX #denotes the font type
-
-
-    # id = 2 #number of persons you want to Recognize
-
-
-    # names = ['','Gaurav']  #names, leave first empty bcz counter starts from 0
-
-
-    # cam = cv2.VideoCapture(0, cv2.CAP_DSHOW) #cv2.CAP_DSHOW to remove warning
-    # cam.set(3, 640) # set video FrameWidht
-    # cam.set(4, 480) # set video FrameHeight
-
-    # # Define min window size to be recognized as a face
-    # minW = 0.1*cam.get(3)
-    # minH = 0.1*cam.get(4)
-
-    # # flag = True
-
-    # while True:
-
-    #     ret, img =cam.read() #read the frames using the above created object
-
-    #     converted_image = cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)  #The function converts an input image from one color space to another
-
-    #     faces = faceCascade.detectMultiScale( 
-    #         converted_image,
-    #         scaleFactor = 1.2,
-    #         minNeighbors = 5,
-    #         minSize = (int(minW), int(minH)),
-    #     )
-
-    #     for(x,y,w,h) in faces:
-
-    #         cv2.rectangle(img, (x,y), (x+w,y+h), (0,255,0), 2) #used to draw a rectangle on any image
-
-    #         id, accuracy = recognizer.predict(converted_image[y:y+h,x:x+w]) #to predict on every single image
-
-    #         # Check if accuracy is less them 100 ==> "0" is perfect match 
-    #         if (accuracy < 100):
-                
-    #             # Do a bit of cleanup
-    #             speak("Optical Face Recognition Done. Welcome")
-    #             cam.release()
-    #             cv2.destroyAllWindows()
-    #             wakeUpJARVIS()
-    #         else:
-    #             speak("Optical Face Recognition Failed")
-    #             break;
-
-
-    
-=======
-import pyttsx3
-import wikipedia
-import webbrowser
-import datetime
-import os
-import sys
-import smtplib
-from news import speak_news, getNewsUrl
-from OCR import OCR
-from dictionary import translate
-from helper import *
-from youtube import youtube
-from sys import platform
-import getpass
-# dcsdugv
-import os
-import openai
-import pyttsx3
-import speech_recognition as sr
-from dotenv import load_dotenv
-
-# Load API key
-load_dotenv()
-openai.api_key = os.getenv("OPENAI_API_KEY")
-
-# Initialize text-to-speech
-engine = pyttsx3.init()
-engine.setProperty('rate', 170)
-
-def speak(text):
-    print("Assistant:", text)
-    engine.say(text)
-    engine.runAndWait()
-
-# Initialize speech recognizer
-recognizer = sr.Recognizer()
-
-def listen():
-    with sr.Microphone() as source:
-        print("Listening...")
-        recognizer.adjust_for_ambient_noise(source)
-        audio = recognizer.listen(source)
-
-    try:
-        print("Recognizing...")
-        query = recognizer.recognize_google(audio)
-        print("You:", query)
-        return query.lower()
-    except Exception:
-        speak("Sorry, I didn't catch that.")
-        return ""
-
-# Chat with OpenAI
-def ask_openai(prompt):
-    try:
-        response = openai.ChatCompletion.create(
-            model="gpt-4.1-mini",
-            messages=[
-                {"role": "system", "content": "You are a helpful desktop AI assistant named Echo."},
-                {"role": "user", "content": prompt}
-            ]
-        )
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        return "Error: " + str(e)
-
-# Main loop
-def run_assistant():
-    speak("Hello Sir, I am Echo. How can I help you?")
-
-    while True:
-        query = listen()
-
-        if query == "":
-            continue
-
-        if "exit" in query or "stop" in query:
-            speak("Goodbye!")
-            break
-
-        response = ask_openai(query)
-        speak(response)
-# aivna
-
-
-recognizer = sr.Recognizer()
-engine = pyttsx3.init()
-
-# Wikipedia search function
-# def search_wikipedia(query):
+# # initialize executor
+# executor = Executor(speak, takeCommand)
+
+
+# def process_command():
+#     speak("Yes?")
+#     query = takeCommand().lower()
+
+#     if not query:
+#         return
+
+#     executor.execute_query(query)
+
+# from core import wake_word
+
+# recognizer = sr.Recognizer()
+
+# import speech_recognition as sr
+
+# def takeCommand():
+#     r = sr.Recognizer()
+
+#     with sr.Microphone() as source:
+#         print("Listening...")
+#         r.pause_threshold = 1
+#         r.energy_threshold = 300  # adjust if needed
+
+#         audio = r.listen(source)
+
 #     try:
-#         speak("Searching for " + query)
-#         result = wikipedia.summary(query, sentences=2)
-#         speak(result)
-#     except wikipedia.exceptions.DisambiguationError:
-#         speak("There are multiple results. Please be more specific.")
-#     except wikipedia.exceptions.PageError:
-#         speak("Sorry, I couldn't find anything.")
-#     except Exception as e:
-#         speak("Something went wrong.")
+#         print("Recognizing...")
+#         query = r.recognize_google(audio, language='en-IN')
+#         print("User said:", query)
+#         return query
 
-# Main loop
+#     except sr.UnknownValueError:
+#         print("Could not understand audio")
+#         return None
+
+#     except sr.RequestError:
+#         print("Internet issue")
+#         return None
+
+# def listen():
+#     with sr.Microphone() as source:
+#         print("Listening...")
+#         recognizer.adjust_for_ambient_noise(source)
+#         audio = recognizer.listen(source)
+
+#     try:
+#         print("Recognizing...")
+#         query = recognizer.recognize_google(audio)
+#         print("You:", query)
+#         return query.lower()
+#     except Exception:
+#         speak("Sorry, I didn't catch that.")
+#         return ""
+
+
+
+
 # def run_assistant():
-#     speak("Hello, I am your assistant. How can I help you?")
+#     speak("Hello Sir, I am Echo. How can I help you?")
 
 #     while True:
-#         command = listen()
+#         query = listen()
 
-#         if command == "":
+#         if query == "":
 #             continue
 
-#         # EXIT
-#         if "exit" in command or "stop" in command:
+#         if "exit" in query or "stop" in query:
 #             speak("Goodbye!")
 #             break
+#         response = ask_gemini(query)
+
+#         speak(response)
+
+
+# recognizer = sr.Recognizer()
+
+
+# class Echo:
+#     import sys
+# import webbrowser
+
+# class Echo:
+#     def __init__(self):
+#         try:
+#             if sys.platform == "win32":
+#                 self.chrome_path = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+#             elif sys.platform == "darwin":
+#                 self.chrome_path = "open -a /Applications/Google\\ Chrome.app"
+#             elif sys.platform.startswith("linux"):
+#                 self.chrome_path = "/usr/bin/google-chrome"
+#             else:
+#                 self.chrome_path = None
+
+#             if self.chrome_path:
+#                 webbrowser.register(
+#                     'chrome', None, webbrowser.BackgroundBrowser(self.chrome_path)
+#                 )
+
+#         except Exception as e:
+#             print("Browser setup failed:", e)
         
 
-#         # SEARCH COMMAND
-#         elif "search" in command:
-#             query = command.replace("search", "").strip()
-#             search_wikipedia(query)
+# def wakeUpECHO():
+#     hour = int(datetime.datetime.now().hour)
+#     if hour >= 0 and hour < 12:
+#         speak("Good Morning Sir , I am Echo. How can I help you?")
+#     elif hour >= 12 and hour < 18:
+#         speak("Good Afternoon Sir , I am Echo. How can I help you?")
+#     else:
+#         speak("Good Evening Sir , I am Echo. How can I help you?")
 
-#         # DIRECT QUESTIONS (without 'search')
-#         elif ("who is" in command or 
-#               "what is" in command or 
-#               "age of" in command or 
-#               "tell me about" in command):
-#             search_wikipedia(command)
+#     print("Echo is ready...")
 
-#         else:
-#             speak("I didn't understand that command.")
+#     while True:
+#         wake_word.listen_for_wake_word(takeCommand)
 
-engine = pyttsx3.init()
-voices = engine.getProperty('voices')
-engine.setProperty('voice', voices[0].id)
+#         speak("Yes sir!!")
 
-# 🔥 Smart App Opening System
-import subprocess
+#         # 🔥 Stay active for multiple commands
+#         while True:
+#             query = takeCommand()
 
-# Common aliases (you can expand later)
-APP_ALIASES = {
-    "vs code": "code",
-    "vscode": "code",
-    "visual studio code": "code",
-    "chrome": "chrome",
-    "google chrome": "chrome",
-    "notepad": "notepad",
-    "cmd": "cmd",
-    "command prompt": "cmd",
-    "powershell": "powershell",
-    "file explorer": "explorer",
-    "explorer": "explorer"
-}
+#             if not query:
+#                 continue
 
-def open_application(app_name):
-    app_name = app_name.lower().strip()
+#             query = query.lower().strip()
 
-    # ✅ Apply alias mapping
-    app_name = APP_ALIASES.get(app_name, app_name)
+#             if "stop" in query or "sleep" in query:
+#                 speak("Going back to sleep")
+#                 break
 
-    # ✅ Try Windows direct open
+#             bot.execute_query(query)
+
+# if __name__ == "__main__":
+#     wakeUpECHO()
+
+
+
+import datetime
+import speech_recognition as sr
+
+from core.speak import speak
+from core.wake_word import listen_for_wake_word
+from engine.executor import Executor
+
+# ---------------- TAKE COMMAND ----------------
+def takeCommand():
+    r = sr.Recognizer()
+
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.adjust_for_ambient_noise(source, duration=1)
+        audio = r.listen(source)
+
     try:
-        subprocess.Popen(f'start {app_name}', shell=True)
-        speak(f"Opening {app_name}")
-        return True
+        print("Recognizing...")
+        query = r.recognize_google(audio, language='en-IN')
+        print("User said:", query)
+        return query
     except:
-        pass
-
-    # ✅ Fallback: Search Start Menu
-    start_menu = r"C:\ProgramData\Microsoft\Windows\Start Menu\Programs"
-
-    for root, dirs, files in os.walk(start_menu):
-        for file in files:
-            if app_name in file.lower():
-                os.startfile(os.path.join(root, file))
-                speak(f"Opening {file}")
-                return True
-
-    return False
-
-class Echo:
-    def __init__(self) -> None:
-        if platform == "linux" or platform == "linux2":
-            self.chrome_path = '/usr/bin/google-chrome'
-
-        elif platform == "darwin":
-            self.chrome_path = 'open -a /Applications/Google\\ Chrome.app'
-
-        elif platform == "win32":
-            self.chrome_path = 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
-        else:
-            print('Unsupported OS')
-            exit(1)
-
-        webbrowser.register(
-            'chrome', None, webbrowser.BackgroundBrowser(self.chrome_path)
-        )
-
-    def wishMe(self) -> None:
-        hour = int(datetime.datetime.now().hour)
-        if hour >= 0 and hour < 12:
-            speak("Good Morning Sir")
-        elif hour >= 12 and hour < 18:
-            speak("Good Afternoon Sir")
-        else:
-            speak("Good Evening Sir")
-
-        speak("I am Echo. How can I help you?")
-
-    def sendEmail(self, to, content) -> None:
-        server = smtplib.SMTP('smtp.gmail.com', 587)
-        server.ehlo()
-        server.starttls()
-        server.login('email', 'password')
-        server.sendmail('email', to, content)
-        server.close()
-
-    def execute_query(self, query):
-
-        if 'wikipedia' in query:
-            speak('Searching Wikipedia')
-            query = query.replace('wikipedia', '')
-            results = wikipedia.summary(query, sentences=2)
-            speak(results)
-
-        elif 'open youtube' in query:
-            webbrowser.open_new_tab('https://youtube.com')
-
-        elif 'open google' in query:
-            webbrowser.open_new_tab('https://google.com')
-
-        elif 'open amazon' in query:
-            webbrowser.open_new_tab('https://amazon.com')
-        elif query.startswith("open"):
-            app_name = query.replace("open", "").strip()
-
-            if app_name:
-                success = open_application(app_name)
-            if not success:
-                speak("I couldn't find that application")
-            else:
-                speak("Please tell me which application to open")
-        elif 'cpu' in query:
-            cpu()
-
-        elif 'joke' in query:
-            joke()
-
-        elif 'screenshot' in query:
-            speak("Taking screenshot")
-            screenshot()
-
-        elif 'search youtube' in query:
-            speak('What do you want to search?')
-            search = takeCommand()
-            if search != "None":
-                youtube(search)
-
-        elif 'time' in query:
-            strTime = datetime.datetime.now().strftime("%H:%M:%S")
-            speak(f"The time is {strTime}")
-
-        elif 'search' in query:
-            speak('What do you want to search for?')
-            search = takeCommand()
-            if search != "None":
-                url = 'https://google.com/search?q=' + search
-                webbrowser.get('chrome').open_new_tab(url)
-
-        elif 'location' in query:
-            speak('What location?')
-            location = takeCommand()
-            if location != "None":
-                url = 'https://google.com/maps/place/' + location
-                webbrowser.get('chrome').open_new_tab(url)
-
-        elif 'play music' in query:
-            os.startfile("C:\\Users\\YourName\\Music\\song.mp3")  # CHANGE THIS
-
-        elif 'news' in query:
-            speak_news()
-
-        elif 'dictionary' in query:
-            speak('What word?')
-            word = takeCommand()
-            if word != "None":
-                translate(word)
-
-        elif 'remember that' in query:
-            speak("What should I remember?")
-            data = takeCommand()
-            with open('data.txt', 'w') as f:
-                f.write(data)
-            speak("Got it")
-
-        elif 'do you remember' in query:
-            with open('data.txt', 'r') as f:
-                speak(f.read())
-
-        elif 'sleep' in query:
-            speak("Goodbye Sir")
-            sys.exit()
-
-        else:
-            speak("Sorry, I didn't understand")
+        return None
 
 
-# ✅ FIXED LOOP
+# ---------------- INIT BOT ----------------
+bot = Executor(speak, takeCommand)
+
+
+# ---------------- MAIN LOOP ----------------
 def wakeUpECHO():
-    bot = Echo()
-    bot.wishMe()
+    hour = int(datetime.datetime.now().hour)
+
+    if hour < 12:
+        speak("Good Morning Sir, I am Echo.")
+    elif hour < 18:
+        speak("Good Afternoon Sir, I am Echo.")
+    else:
+        speak("Good Evening Sir, I am Echo.")
+
+    print("Echo is ready...")
 
     while True:
-        print("\nListening...")
+        listen_for_wake_word(takeCommand)
 
-        query = takeCommand()
+        speak("Yes sir")
 
-        # ✅ handle mic failure
-        if query is None or query == "None":
-            continue
+        while True:
+            query = takeCommand()
 
-        print("User said:", query)
+            if not query:
+                continue
 
-        query = query.lower()
-        bot.execute_query(query)
+            query = query.lower()
+
+            if "stop" in query or "sleep" in query:
+                speak("Going back to sleep")
+                break
+
+            bot.execute_query(query)
 
 
-# ✅ START HERE (NO FACE RECOGNITION)
 if __name__ == "__main__":
     wakeUpECHO()
-    # recognizer = cv2.face.LBPHFaceRecognizer_create() # Local Binary Patterns Histograms
-    # recognizer.read('./Face-Recognition/trainer/trainer.yml')   #load trained model
-    # cascadePath = "./Face-Recognition/haarcascade_frontalface_default.xml"
-    # faceCascade = cv2.CascadeClassifier(cascadePath) #initializing haar cascade for object detection approach
-
-    # font = cv2.FONT_HERSHEY_SIMPLEX #denotes the font type
-
-
-    # id = 2 #number of persons you want to Recognize
-
-
-    # names = ['','Gaurav']  #names, leave first empty bcz counter starts from 0
-
-
-    # cam = cv2.VideoCapture(0, cv2.CAP_DSHOW) #cv2.CAP_DSHOW to remove warning
-    # cam.set(3, 640) # set video FrameWidht
-    # cam.set(4, 480) # set video FrameHeight
-
-    # # Define min window size to be recognized as a face
-    # minW = 0.1*cam.get(3)
-    # minH = 0.1*cam.get(4)
-
-    # # flag = True
-
-    # while True:
-
-    #     ret, img =cam.read() #read the frames using the above created object
-
-    #     converted_image = cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)  #The function converts an input image from one color space to another
-
-    #     faces = faceCascade.detectMultiScale( 
-    #         converted_image,
-    #         scaleFactor = 1.2,
-    #         minNeighbors = 5,
-    #         minSize = (int(minW), int(minH)),
-    #     )
-
-    #     for(x,y,w,h) in faces:
-
-    #         cv2.rectangle(img, (x,y), (x+w,y+h), (0,255,0), 2) #used to draw a rectangle on any image
-
-    #         id, accuracy = recognizer.predict(converted_image[y:y+h,x:x+w]) #to predict on every single image
-
-    #         # Check if accuracy is less them 100 ==> "0" is perfect match 
-    #         if (accuracy < 100):
-                
-    #             # Do a bit of cleanup
-    #             speak("Optical Face Recognition Done. Welcome")
-    #             cam.release()
-    #             cv2.destroyAllWindows()
-    #             wakeUpJARVIS()
-    #         else:
-    #             speak("Optical Face Recognition Failed")
-    #             break;
-
-
-    
->>>>>>> 1115836 (fixed opening applications issue)

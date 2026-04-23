@@ -5,7 +5,8 @@ import pyjokes
 import speech_recognition as sr
 import json
 import requests
-# import geocoder
+import os
+import time
 from difflib import get_close_matches
 
 
@@ -20,18 +21,46 @@ def speak(audio) -> None:
         engine.say(audio)
         engine.runAndWait()
 
-def screenshot() -> None:
+def screenshot():
     img = pyautogui.screenshot()
-    img.save('path of folder you want to save/screenshot.png')
+
+    folder = r'C:\Users\pitha\OneDrive\Pictures\Screenshots'
+
+    if not os.path.exists(folder):
+        os.makedirs(folder)
+
+    filename = f"screenshot_{int(time.time())}.png"
+    file_path = os.path.join(folder, filename)
+
+    img.save(file_path)
+    print(f"Saved at {file_path}")
+
+import psutil
 
 def cpu() -> None:
-    usage = str(psutil.cpu_percent())
-    speak("CPU is at"+usage)
+    print("DEBUG: Entered CPU function")
+
+    usage = psutil.cpu_percent(interval=None)
+    print("DEBUG: CPU usage fetched:", usage)
+
+    speak(f"CPU usage is {usage} percent")
 
     battery = psutil.sensors_battery()
-    speak("battery is at")
-    speak(battery.percent)
+    print("DEBUG: Battery:", battery)
 
+    if battery is not None:
+        percent = battery.percent
+        plugged = battery.power_plugged
+
+        speak(f"Battery is at {percent} percent")
+
+        if plugged:
+            speak("Charger is connected")
+        else:
+            speak("Running on battery")
+
+    else:
+        speak("Battery information is not available")
 def joke() -> None:
     for i in range(5):
         speak(pyjokes.get_jokes()[i])
@@ -51,33 +80,30 @@ def takeCommand() -> str:
         print(f'User said: {query}\n')
 
     except Exception as e:
-        # print(e)
 
         print('Say that again please...')
         return 'None'
     return query
 
-def weather():
-    if g is None:
-        speak("Location service not available")
-        return
-    api_url = "https://fcc-weather-api.glitch.me/api/current?lat=" + \
-        str(g.latlng[0]) + "&lon=" + str(g.latlng[1])
+import requests
 
-    data = requests.get(api_url)
-    data_json = data.json()
-    if data_json['cod'] == 200:
-        main = data_json['main']
-        wind = data_json['wind']
-        weather_desc = data_json['weather'][0]
-        speak(str(data_json['coord']['lat']) + 'latitude' + str(data_json['coord']['lon']) + 'longitude')
-        speak('Current location is ' + data_json['name'] + data_json['sys']['country'] + 'dia')
-        speak('weather type ' + weather_desc['main'])
-        speak('Wind speed is ' + str(wind['speed']) + ' metre per second')
-        speak('Temperature: ' + str(main['temp']) + 'degree celcius')
-        speak('Humidity is ' + str(main['humidity']))
+import requests
+import os
 
+def weather(query):
+    import webbrowser
+    import urllib.parse
 
+    speak("Opening weather report")
+
+    if "weather in" in query:
+        location = query.split("weather in", 1)[1].strip()
+        search_query = f"weather in {location}"
+    else:
+        search_query = "weather near me"
+
+    url = f"https://www.google.com/search?q={urllib.parse.quote(search_query)}"
+    webbrowser.open(url)
 def translate(word):
     word = word.lower()
     if word in data:
