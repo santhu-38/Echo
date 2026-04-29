@@ -5,14 +5,16 @@ def ask_ollama(prompt):
         response = requests.post(
             "http://localhost:11434/api/generate",
             json={
-                "model": "llama3",   # you can change model here
+                "model": "phi3",
                 "prompt": prompt,
                 "stream": False
             }
         )
 
         data = response.json()
-        return data.get("response", "Sorry, I couldn't understand.")
+        print("DEBUG:", data)   # 👈 ADD THIS
+
+        return data.get("response", "No response from model")
 
     except Exception as e:
-        return f"Ollama error: {str(e)}"
+        return f"Ollama error: {e}"

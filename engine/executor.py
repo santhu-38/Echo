@@ -26,6 +26,16 @@ def get_date():
     return datetime.datetime.now().strftime("%A, %d %B %Y")
 
 
+def is_question(query):
+    question_words = [
+        "what", "who", "where", "when", "why", "how",
+        "is", "are", "do", "does", "did", "can", "could",
+        "tell me", "explain"
+    ]
+
+    return any(query.startswith(word) for word in question_words)
+
+
 class Executor:
     def __init__(self, speak, takeCommand):
         self.speak = speak
@@ -173,9 +183,10 @@ class Executor:
 
         # ---------------- GOOGLE / AI ----------------
         elif is_question(query):
-            google_search(query)
+            response = ask_ollama(query)
+            self.speak(response)
 
         else:
             response = ask_ollama(query)
             print("Assistant:", response)
-            speak(response)
+            self.speak(response)
